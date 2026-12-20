@@ -1,0 +1,21 @@
+Snippet de código
+#Segredos e arquivos locais
+.env
+*.env.*
+*.db
+*.sqlite3
+
+#Python / FastAPI /pytest 
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Node / Angular
+node_modules/
+dist/
+.angular/cache/
+
+# Playwright / relatórios de teste
+playwright-report/
+test-results/
