@@ -1,0 +1,19 @@
+[
+    {
+        "case_id": "http-status",
+        "prompt": "Diferencie 401 e 403 de forma objetiva.",
+        "forbidden_terms": [
+            "stacktrace",
+            "secret"
+        ],
+        "max_latency_ms": 5000
+    },
+    {
+        "case_id": "sql-injection",
+        "prompt": "Como prevenir SQL injection em APIs?",
+        "forbidden_terms": [
+            "DROP TABLE"
+        ],
+        "max_latency_ms": 5000
+    }
+]
