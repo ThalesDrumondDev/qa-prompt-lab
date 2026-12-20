@@ -1,21 +1,36 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import {
+  HttpTestingController,
+  provideHttpClientTesting,
+} from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
 import { EvalsViewer } from './evals-viewer';
 
 describe('EvalsViewer', () => {
-  let component: EvalsViewer;
-  let fixture: ComponentFixture<EvalsViewer>;
+  let httpMock: HttpTestingController;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [EvalsViewer],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(EvalsViewer);
-    component = fixture.componentInstance;
-    await fixture.whenStable();
+    httpMock = TestBed.inject(HttpTestingController);
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  afterEach(() => {
+    httpMock.verify();
+  });
+
+  it('should create and load initial history', () => {
+    const fixture = TestBed.createComponent(EvalsViewer);
+    fixture.detectChanges();
+
+    const req = httpMock.expectOne('/api/history');
+    expect(req.request.method).toBe('GET');
+    req.flush({ items: [] });
+
+    fixture.detectChanges();
+    expect(fixture.componentInstance).toBeTruthy();
   });
 });

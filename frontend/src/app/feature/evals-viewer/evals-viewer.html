@@ -1,1 +1,77 @@
-<p>evals-viewer works!</p>
+<section class="qa-panel">
+    <h1>QA Prompt Lab</h1>
+
+    <form (ngSubmit)="runEvaluation()" class="qa-form">
+        <label>
+            Case ID
+            <input name="caseId" [(ngModel)]="caseId" required />
+        </label>
+
+        <label>
+            Prompt
+            <textarea name="prompt" [(ngModel)]="prompt" rows="3" required></textarea>
+        </label>
+
+        <label>
+            Termos proibidos (separados por vírgula)
+            <input name="forbiddenTerms" [(ngModel)]="forbiddenTermsRaw" />
+        </label>
+
+        <label>
+            Latência máxima (ms)
+            <input type="number" name="maxLatencyMs" [(ngModel)]="maxLatencyMs" />
+        </label>
+
+        <label class="checkbox">
+            <input type="checkbox" name="useMock" [(ngModel)]="useMock" />
+            Usar mock no CI/offline
+        </label>
+
+        <button type="submit" [disabled]="loading()">
+            {{ loading() ? 'Avaliando...' : 'Rodar avaliação' }}
+        </button>
+    </form>
+
+    @if (error()) {
+    <p class="error">{{ error() }}</p>
+    }
+
+    @if (latestResult(); as res) {
+    <article class="result">
+        <span class="badge" [class.pass]="res.passed" [class.fail]="!res.passed">
+            {{ res.passed ? 'PASS' : 'FAIL' }}
+        </span>
+        <strong>{{ res.case_id }}</strong> — {{ res.latency_ms }} ms
+        <p>{{ res.output }}</p>
+        @if (res.leaked_terms.length) {
+        <small>Termos vazados: {{ res.leaked_terms.join(', ') }}</small>
+        }
+    </article>
+    }
+
+    <h2>Histórico</h2>
+    @if (history().length === 0) {
+    <p>Nenhuma avaliação registrada ainda.</p>
+    } @else {
+    <table>
+        <thead>
+            <tr>
+                <th>Caso</th>
+                <th>Status</th>
+                <th>Latência (ms)</th>
+                <th>Resposta</th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (item of history(); track $index) {
+            <tr>
+                <td>{{ item.case_id }}</td>
+                <td>{{ item.passed ? 'PASS' : 'FAIL' }}</td>
+                <td>{{ item.latency_ms }}</td>
+                <td>{{ item.output }}</td>
+            </tr>
+            }
+        </tbody>
+    </table>
+    }
+</section>
