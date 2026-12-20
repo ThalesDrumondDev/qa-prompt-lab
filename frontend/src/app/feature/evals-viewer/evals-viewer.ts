@@ -1,4 +1,5 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { Component, inject, OnInit, PLATFORM_ID, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { finalize } from 'rxjs';
 import {
@@ -15,6 +16,7 @@ import {
 })
 export class EvalsViewer implements OnInit {
   private readonly api = inject(PromptApiService);
+  private readonly platformId = inject(PLATFORM_ID);
 
   caseId = 'http-status';
   prompt = 'Diferencie 401 e 403 de forma objetiva.';
@@ -28,7 +30,9 @@ export class EvalsViewer implements OnInit {
   readonly history = signal<EvalRecord[]>([]);
 
   ngOnInit(): void {
-    this.loadHistory();
+    if (isPlatformBrowser(this.platformId)) {
+      this.loadHistory();
+    }
   }
 
   runEvaluation(): void {
