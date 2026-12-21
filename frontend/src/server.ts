@@ -12,6 +12,13 @@ const browserDistFolder = join(import.meta.dirname, '../browser');
 const app = express();
 const angularApp = new AngularNodeAppEngine();
 
+export const reqHandler = createNodeRequestHandler(app);
+const allowedHosts = new Set([
+  'localhost',
+  '127.0.0.1',
+  '192.168.1.191',
+]);
+
 app.use((req, res, next) => {
   const hostHeader = (req.headers['x-forwarded-host'] || req.headers.host || '')
     .toString()
@@ -84,10 +91,5 @@ if (isMainModule(import.meta.url) || process.env['pm_id']) {
 /**
  * Request handler used by the Angular CLI (for dev-server and during build) or Firebase Cloud Functions.
  */
-export const reqHandler = createNodeRequestHandler(app);
-const allowedHosts = new Set([
-  'localhost',
-  '127.0.0.1',
-  '192.168.1.191',
-]);
+
 
