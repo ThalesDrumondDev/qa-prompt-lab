@@ -12,6 +12,25 @@ const browserDistFolder = join(import.meta.dirname, '../browser');
 const app = express();
 const angularApp = new AngularNodeAppEngine();
 
+app.use((req, res, next) => {
+  const hostHeader = (req.headers['x-forwarded-host'] || req.headers.host || '')
+    .toString()
+    .split(',')[0]
+    .trim()
+    .replace(/:\d+$/, '');
+
+  if (hostHeader && !allowedHosts.has(hostHeader)) {
+    res.status(403).send('Forbidden host');
+    return;
+  }
+
+  angularApp
+    .handle(req)
+    .then((response) =>
+      response ? writeResponseToNodeResponse(response, res) : next(),
+    )
+    .catch(next);
+});
 /**
  * Example Express Rest API endpoints can be defined here.
  * Uncomment and define endpoints as necessary.
@@ -66,3 +85,9 @@ if (isMainModule(import.meta.url) || process.env['pm_id']) {
  * Request handler used by the Angular CLI (for dev-server and during build) or Firebase Cloud Functions.
  */
 export const reqHandler = createNodeRequestHandler(app);
+const allowedHosts = new Set([
+  'localhost',
+  '127.0.0.1',
+  '192.168.1.191',
+]);
+
