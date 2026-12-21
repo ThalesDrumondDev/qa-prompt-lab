@@ -1,6 +1,6 @@
 import os
 import time
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 import httpx
 
@@ -8,6 +8,8 @@ app = FastAPI(title="QA Prompt Lab API")
 
 OLLAMA_URL = os.getenv("OLLAMA_URL", "").strip()
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.2:3b")
+OLLAMA_TIMEOUT = float(os.getenv("OLLAMA_TIMEOUT", "120.0"))
+OLLAMA_CONNECT_TIMEOUT = float(os.getenv("OLLAMA_CONNECT_TIMEOUT", "10.0"))
 
 HISTORY: list[dict] = []
 
@@ -26,14 +28,27 @@ def run_model(prompt: str, use_mock: bool) -> tuple[str, float]:
         output = f"[MOCK] Resposta estruturada para: {prompt[:80]}"
         return output, (time.perf_counter() - start) * 1000
 
-    with httpx.Client(timeout=20.0) as client:
-        resp = client.post(
-            f"{OLLAMA_URL.rstrip('/')}/api/generate",
-            json={"model": OLLAMA_MODEL, "prompt": prompt, "stream": False},
-        )
-        resp.raise_for_status()
-        data = resp.json()
-        output = data.get("response", "")
+    timeout = httpx.Timeout(OLLAMA_TIMEOUT, connect=OLLAMA_CONNECT_TIMEOUT)
+    try:
+        with httpx.Client(timeout=timeout) as client:
+            resp = client.post(
+                f"{OLLAMA_URL.rstrip('/')}/api/generate",
+                json={"model": OLLAMA_MODEL, "prompt": prompt, "stream": False},
+            )
+            resp.raise_for_status()
+            data = resp.json()
+            output = data.get("response", "")
+    except httpx.TimeoutException as exc:
+        raise HTTPException(
+            status_code=504,
+            detail=f"Ollama timeout after {OLLAMA_TIMEOUT}s",
+        ) from exc
+    except httpx.HTTPError as exc:
+        raise HTTPException(
+            status_code=502,
+            detail=f"Ollama request failed: {exc}",
+        ) from exc
+
     return output, (time.perf_counter() - start) * 1000
 
 
