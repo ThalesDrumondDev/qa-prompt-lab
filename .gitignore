@@ -1,7 +1,7 @@
-Snippet de código
-#Segredos e arquivos locais
+# Segredos e arquivos locais
 .env
 *.env.*
+!.env.example
 *.db
 *.sqlite3
 
