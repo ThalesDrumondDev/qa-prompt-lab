@@ -13,6 +13,8 @@ const allowedHosts = new Set([
   'localhost',
   '127.0.0.1',
   '192.168.1.191',
+  '100.69.138.116',
+  'servidorthales.taila61105.ts.net',
 ]);
 
 const app = express();

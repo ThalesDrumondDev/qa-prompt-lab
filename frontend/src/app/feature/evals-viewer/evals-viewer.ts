@@ -63,9 +63,12 @@ export class EvalsViewer implements OnInit {
           this.latestResult.set(record);
           this.loadHistory();
         },
-        error: () => {
+        error: (err) => {
+          const detail = err?.error?.detail;
           this.error.set(
-            'Não foi possível executar /api/evaluate. Confirme se o FastAPI está rodando.'
+            typeof detail === 'string' && detail.trim()
+              ? detail
+              : 'Não foi possível executar /api/evaluate. Confirme se o FastAPI está rodando.'
           );
         },
       });
