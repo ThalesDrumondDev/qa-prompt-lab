@@ -19,3 +19,5 @@ dist/
 # Playwright / relatórios de teste
 playwright-report/
 test-results/
+# Relatórios gerados pelas evals
+evals/reports/

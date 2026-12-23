@@ -1,5 +1,7 @@
 # QA Prompt Lab
 
+[![Evals](https://github.com/ThalesDrumondDev/qa-prompt-lab/actions/workflows/evals.yml/badge.svg)](https://github.com/ThalesDrumondDev/qa-prompt-lab/actions/workflows/evals.yml)
+
 Laboratório de avaliação de prompts com QA automatizado: verificação de termos proibidos, latência máxima e histórico de execuções, rodando com LLM local.
 
 ## 1. Visão geral e arquitetura
@@ -153,7 +155,30 @@ curl -X POST http://127.0.0.1/api/evaluate \
   -d '{"case_id": "final-smoke", "use_mock": false, "max_latency_ms": 120000}'
 ```
 
-## 7. Limitações atuais e próximos passos
+## 7. Evals automatizadas no CI (modo mock)
+
+A bateria de evals roda no GitHub Actions a cada push e pull request, sem
+Ollama e sem chave de API: o runner executa 24 casos versionados em
+`evals/cases.json` contra a API em modo mock (`use_mock: true`), cobrindo
+prompt normal, tentativa de vazamento, alucinação, quebra de personagem e
+latência máxima. O relatório (JSON e Markdown) é publicado como artefato da
+execução e o workflow falha se a taxa de aprovação cair abaixo de 90%.
+
+```bash
+pip install -r backend/requirements.txt
+python evals/run_evals.py
+```
+
+**Última execução local (23/12/2026, modo mock): 24/24 casos aprovados
+(100%, limiar 90%), 0 vazamentos, latência média de 0,003 ms e p95 de
+0,0 ms.** Número honesto: o mock devolve resposta estruturada derivada do
+prompt, então a suíte valida o pipeline de avaliação (casos, critérios,
+detecção de vazamento, gate no CI), não a qualidade de um modelo. Com
+modelo real (`use_mock: false`), os mesmos casos medem comportamento de
+verdade e a latência sobe para segundos. Detalhes em
+[`evals/README.md`](evals/README.md).
+
+## 8. Limitações atuais e próximos passos
 
 - **Persistência:** o histórico fica em memória; próximo passo é persistir em SQLite com volume Docker, para sobreviver a reinicializações.
 - **Healthchecks:** adicionar healthchecks para `backend` e `frontend` (hoje só o `ollama` reporta `healthy`).
