@@ -1,0 +1,26 @@
+name: Evals - QA Prompt Lab
+
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+
+jobs:
+  evals-mock:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Instalar dependências do backend
+        run: pip install -r backend/requirements.txt
+      - name: Rodar bateria de evals (modo mock, limiar 90%)
+        run: python evals/run_evals.py --threshold 90
+      - name: Publicar relatório de evals
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evals-report
+          path: evals/reports/
+          retention-days: 14
